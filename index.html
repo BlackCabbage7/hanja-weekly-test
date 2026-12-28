@@ -81,6 +81,7 @@ function make(w){
   return q}
 function right(q){const u=q.j?hira(q.u):norm(q.u);if(!u)return false;
   const f=q.j?hira:norm;if(u===f(q.a))return true;
+  if(q.t==='훈음 쓰기'&&q.a.includes(',')){const e=q.a.trim().slice(-1);return q.a.trim().slice(0,-1).split(',').some(h=>norm(h)+e===u)}
   return !q.o&&q.t==='뜻 쓰기'&&q.a.split(/[,、，/]/).some(p=>f(p)===u)}
 
 /* ---------- 화면 ---------- */
