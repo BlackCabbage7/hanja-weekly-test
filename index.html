@@ -62,6 +62,7 @@ st=r=>!r?'<span class="st none">미응시</span>':r.best>=CUT?`<span class="st p
 ek=()=>'hj-exam-'+S.uid;
 
 /* ---------- 문제 만들기 · 채점 ---------- */
+const num=w=>Math.min(w.count||1e9,(w.kanji||[]).length+(w.words||[]).length);
 function pick(pool,right,key,n=3){const seen=new Set([norm(right)]),out=[];
   const sc=x=>{const v=key(x);return(v[0]===right[0]?2:0)+(v.slice(-1)===right.slice(-1)?2:0)+(Math.abs(v.length-right.length)<2?1:0)+Math.random()*2};
   for(const x of[...pool].map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])){const v=key(x[1]);if(!seen.has(norm(v))){seen.add(norm(v));out.push(v);if(out.length===n)break}}
@@ -105,7 +106,7 @@ function login(msg=''){
 function home(){
   const w=cur(),u=me();
   if(!w){app.innerHTML=`<div class="band"><div class="w g"><div><h1>등록된 시험이 없어요</h1><p style="margin-top:12px">${adm()?'과제를 등록하면 시험이 열려요.':'과제가 등록되면 여기에 시험이 열려요.'}</p></div>${cells()}</div></div>`;return}
-  const r=res(w.n,u.id),ex=ls.get(ek()),on=ex&&ex.week===w.n,done=users.filter(x=>res(w.n,x.id)).length,tot=Math.min(w.count||1e9,w.kanji.length+w.words.length);
+  const r=res(w.n,u.id),ex=ls.get(ek()),on=ex&&ex.week===w.n&&ex.qs.length===num(w),done=users.filter(x=>res(w.n,x.id)).length,tot=num(w);
   app.innerHTML=`<div class="band"><div class="w g"><div><p><b>${esc(u.name)}</b>님</p><h1>${w.n}주차 시험</h1>
   <p style="margin:12px 0 18px">한자 ${w.kanji.length}자, 단어 ${w.words.length}개 중 ${tot}문항. ${CUT}점 이상 PASS.</p>
   <div class="row" style="gap:20px">${r?stamp(r.best,'최고'):''}<div><button class="go" data-a="start">${on?'이어서 풀기':r?'다시 응시하기':'시험 시작'}</button>
@@ -176,7 +177,7 @@ async function sign(ev){
     tok=r.token;ls.set('hj-token',tok);await load();S.join=false;go('home')
   }catch(e){console.warn(e);say(fail(e))}finally{busy=false}
 }
-function start(){const w=cur(),old=ls.get(ek());S.exam=old&&old.week===w.n?old:{week:w.n,i:0,qs:shufSec(make(w))};S.view='exam';keep();render();top0()}
+function start(){const w=cur(),old=ls.get(ek());S.exam=old&&old.week===w.n&&old.qs.length===num(w)?old:{week:w.n,i:0,qs:shufSec(make(w))};S.view='exam';keep();render();top0()}
 const shufSec=q=>shuf(q);
 function mv(i){const e=S.exam;e.i=Math.max(0,Math.min(e.qs.length-1,i));keep();exam()}
 async function submit(b){
